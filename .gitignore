@@ -1,0 +1,18 @@
+# Node
+node_modules/
+dist/
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.env
+
+# .NET
+bin/
+obj/
+
+# Divers
+.DS_Store
+*.log
