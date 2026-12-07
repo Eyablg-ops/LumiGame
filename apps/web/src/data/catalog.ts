@@ -85,11 +85,11 @@ export const routines: Routine[] = [
     title: 'Ma routine du matin',
     icon: '🌅',
     steps: [
-      { id: 'reveil', label: 'Me réveiller', image: '/images/reveil.png', order: 1 },
-      { id: 'toilettes', label: 'Aller aux toilettes', image: '/images/toilettes.png', order: 2 },
-      { id: 'habits', label: "M'habiller", image: '/images/habits.png', order: 3 },
-      { id: 'dejeuner', label: 'Petit-déjeuner', image: '/images/dejeuner.png', order: 4 },
-      { id: 'dents', label: 'Brosser mes dents', image: '/images/dents.png', order: 5 },
+      { id: 'reveil', label: 'Me réveiller', image: '/images/reveil.png', order: 1, pictogram: '/images/arasaac/routine-reveil.png' },
+      { id: 'toilettes', label: 'Aller aux toilettes', image: '/images/toilettes.png', order: 2, pictogram: '/images/arasaac/routine-toilettes.png' },
+      { id: 'habits', label: "M'habiller", image: '/images/habits.png', order: 3, pictogram: '/images/arasaac/routine-habits.png' },
+      { id: 'dejeuner', label: 'Petit-déjeuner', image: '/images/dejeuner.png', order: 4, pictogram: '/images/arasaac/routine-dejeuner.png' },
+      { id: 'dents', label: 'Brosser mes dents', image: '/images/dents.png', order: 5, pictogram: '/images/arasaac/routine-dents.png' },
     ],
   },
   {
@@ -97,26 +97,28 @@ export const routines: Routine[] = [
     title: 'Ma routine du soir',
     icon: '🌙',
     steps: [
-      { id: 'bain', label: 'Prendre le bain', image: '/images/bain.png', order: 1 },
-      { id: 'pyjama', label: 'Mettre le pyjama', image: '/images/pyjama.png', order: 2 },
-      { id: 'dents-soir', label: 'Brosser mes dents', image: '/images/dents.png', order: 3 },
-      { id: 'histoire', label: 'Lire une histoire', image: '/images/histoire.png', order: 4 },
-      { id: 'dormir', label: 'Dormir', image: '/images/dormir.png', order: 5 },
+      { id: 'bain', label: 'Prendre le bain', image: '/images/bain.png', order: 1, pictogram: '/images/arasaac/routine-bain.png' },
+      { id: 'pyjama', label: 'Mettre le pyjama', image: '/images/pyjama.png', order: 2, pictogram: '/images/arasaac/routine-pyjama.png' },
+      { id: 'dents-soir', label: 'Brosser mes dents', image: '/images/dents.png', order: 3, pictogram: '/images/arasaac/routine-dents.png' },
+      { id: 'histoire', label: 'Lire une histoire', image: '/images/histoire.png', order: 4, pictogram: '/images/arasaac/routine-histoire.png' },
+      { id: 'dormir', label: 'Dormir', image: '/images/dormir.png', order: 5, pictogram: '/images/arasaac/routine-dormir.png' },
     ],
   },
 ]
 
-export const emotions: Record<EmotionKey, { label: string; icon: string; color: string }> = {
-  joie: { label: 'Joie', icon: '😊', color: '#f6d889' },
-  tristesse: { label: 'Tristesse', icon: '😢', color: '#a8c8e8' },
-  peur: { label: 'Peur', icon: '😨', color: '#cec4e8' },
-  colere: { label: 'Colère', icon: '😠', color: '#f0c4c4' },
-  calme: { label: 'Calme', icon: '😌', color: '#b2d8b2' },
-  fatigue: { label: 'Fatigue', icon: '😴', color: '#ded8d0' },
+export const emotions: Record<EmotionKey, { label: string; icon: string; color: string; pictogram?: string }> = {
+  joie: { label: 'Joie', icon: '😊', color: '#f6d889', pictogram: '/images/arasaac/mood-joie.png' },
+  tristesse: { label: 'Tristesse', icon: '😢', color: '#a8c8e8', pictogram: '/images/arasaac/mood-tristesse.png' },
+  peur: { label: 'Peur', icon: '😨', color: '#cec4e8', pictogram: '/images/arasaac/mood-peur.png' },
+  colere: { label: 'Colère', icon: '😠', color: '#f0c4c4', pictogram: '/images/arasaac/mood-colere.png' },
+  calme: { label: 'Calme', icon: '😌', color: '#b2d8b2', pictogram: '/images/arasaac/mood-calme.png' },
+  fatigue: { label: 'Fatigue', icon: '😴', color: '#ded8d0', pictogram: '/images/arasaac/mood-fatigue.png' },
   surprise: { label: 'Surprise', icon: '😮', color: '#f3c9a8' },
 }
 
 export const emotionKeys = Object.keys(emotions) as EmotionKey[]
+
+export const moodCheckinKeys: EmotionKey[] = ['joie', 'tristesse', 'peur', 'colere', 'calme', 'fatigue']
 
 export const questions: EmotionQuestion[] = [
   {

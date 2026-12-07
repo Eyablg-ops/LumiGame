@@ -8,6 +8,7 @@ import {
   getDailyProgress,
   isChestReady,
   levelFromXp,
+  recordRoutineCompletion,
   recordUsage,
   registerActivity,
   stageIndex,
@@ -50,6 +51,38 @@ describe('progression', () => {
     expect(state.badges).toEqual(
       expect.arrayContaining(['first-routine', 'calm-master', 'emotion-detective', 'streak-3', 'level-5']),
     )
+  })
+
+  it('incrémente completedRoutines via recordRoutineCompletion', () => {
+    let state = createInitialState()
+    state = recordRoutineCompletion(state, 'morning')
+    expect(state.completedRoutines['morning']).toBe(1)
+    expect(state.badges).toContain('first-routine')
+    state = recordRoutineCompletion(state, 'morning')
+    expect(state.completedRoutines['morning']).toBe(2)
+  })
+
+  it('enchaîne complétion routine + quête + récompense sur le même état', () => {
+    let state = createInitialState()
+    state = recordRoutineCompletion(state, 'matin')
+    state = advanceQuest(state, 'routine', 1, '2026-06-10')
+    state = addReward(state, 30, 5)
+    expect(state.completedRoutines['matin']).toBeGreaterThanOrEqual(1)
+    expect(state.badges).toContain('first-routine')
+    expect(state.xp).toBeGreaterThanOrEqual(30)
+    expect(getDailyProgress(state, '2026-06-10').routine).toBeGreaterThanOrEqual(1)
+  })
+
+  it('deux appels consécutifs sur le même état de base ne perdent pas la progression (reward+quest)', () => {
+    const base = createInitialState()
+    const after1 = addReward(advanceQuest(base, 'routine', 1, '2026-06-10'), 10, 1)
+    const after2 = addReward(advanceQuest(base, 'calm', 1, '2026-06-10'), 20, 2)
+    // base unchanged
+    expect(getDailyProgress(base, '2026-06-10').routine).toBe(0)
+    expect(getDailyProgress(base, '2026-06-10').calm).toBe(0)
+    // each result keeps its own progress
+    expect(getDailyProgress(after1, '2026-06-10').routine).toBeGreaterThanOrEqual(1)
+    expect(getDailyProgress(after2, '2026-06-10').calm).toBeGreaterThanOrEqual(1)
   })
 
   it('prépare un profil non initialisé et des quêtes vides', () => {

@@ -9,9 +9,11 @@ interface Props {
   xp: number
   onHome: () => void
   onParent?: () => void
+  onRefuge?: () => void
+  showRefuge?: boolean
 }
 
-export function Header({ mode, childName, characterId, xp, onHome, onParent }: Props) {
+export function Header({ mode, childName, characterId, xp, onHome, onParent, onRefuge, showRefuge }: Props) {
   const character = characterById(characterId)
   const level = levelFromXp(xp)
 
@@ -36,9 +38,16 @@ export function Header({ mode, childName, characterId, xp, onHome, onParent }: P
       )}
 
       {mode === 'child' ? (
-        <button className="parent-entry" onClick={onParent} aria-label="Ouvrir l'espace Parent">
-          <span aria-hidden>🔒</span> Espace Parent
-        </button>
+        <div className="header-actions">
+          {showRefuge && (
+            <button className="refuge-entry" onClick={onRefuge} aria-label="J’ai besoin de calme">
+              J’ai besoin de calme
+            </button>
+          )}
+          <button className="parent-entry" onClick={onParent} aria-label="Ouvrir l'espace Parent">
+            <span aria-hidden>🔒</span> Espace Parent
+          </button>
+        </div>
       ) : (
         <button className="child-entry" onClick={onHome}>
           ← Retour à l'espace enfant

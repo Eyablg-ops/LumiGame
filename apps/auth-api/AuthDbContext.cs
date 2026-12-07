@@ -16,9 +16,11 @@ public sealed class AuthDbContext : DbContext
         {
             entity.ToTable("parent_users");
             entity.HasKey(user => user.Id);
-            entity.Property(user => user.Username).HasMaxLength(40).IsRequired();
+            entity.Property(user => user.Id).HasColumnName("id");
+            entity.Property(user => user.Username).HasColumnName("username").HasMaxLength(40).IsRequired();
             entity.HasIndex(user => user.Username).IsUnique();
-            entity.Property(user => user.PasswordHash).HasMaxLength(255).IsRequired();
+            entity.Property(user => user.PasswordHash).HasColumnName("password_hash").HasMaxLength(255).IsRequired();
+            entity.Property(user => user.CreatedAt).HasColumnName("created_at");
         });
     }
 }

@@ -1,6 +1,6 @@
 import { badges } from '../data/catalog'
 import { emptyDayUsage, levelFromXp, todayKey } from './progression'
-import type { ActivityKind, GameState } from '../types'
+import type { ActivityKind, EmotionKey, GameState } from '../types'
 
 export interface UsageDayRow {
   key: string
@@ -10,6 +10,7 @@ export interface UsageDayRow {
   completed: Record<ActivityKind, number>
   activities: number
   xpEarned: number
+  mood: import('../types').MoodKey | null
   isToday: boolean
 }
 
@@ -23,6 +24,7 @@ export interface ParentStats {
   badgesEarned: number
   badgesTotal: number
   totals: Record<ActivityKind, number>
+  moodCounts: Record<import('../types').MoodKey, number>
   week: UsageDayRow[]
   month: UsageDayRow[]
 }
@@ -50,6 +52,7 @@ function buildRows(state: GameState, count: number, date: Date): UsageDayRow[] {
       completed,
       activities: completed.routine + completed.emotion + completed.calm,
       xpEarned: usage.xpEarned,
+      mood: (state.moodCheckins?.[key] ?? null) as UsageDayRow['mood'],
       isToday: index === count - 1,
     }
   })
@@ -64,6 +67,7 @@ export function buildParentStats(state: GameState, date: Date = new Date()): Par
   const month = buildRows(state, 28, date)
   const usageDays = Object.values(state.usage ?? {})
   const totals: Record<ActivityKind, number> = { routine: 0, emotion: 0, calm: 0 }
+  const moodCounts: Record<EmotionKey, number> = { joie: 0, tristesse: 0, peur: 0, colere: 0, calme: 0, fatigue: 0, surprise: 0 }
 
   for (const day of usageDays) {
     totals.routine += day.completed?.routine ?? 0
@@ -75,6 +79,10 @@ export function buildParentStats(state: GameState, date: Date = new Date()): Par
   totals.routine = Math.max(totals.routine, legacyRoutines)
   totals.emotion = Math.max(totals.emotion, state.emotionAttempts ?? 0)
   totals.calm = Math.max(totals.calm, state.breathCycles ?? 0)
+
+  for (const mood of Object.values(state.moodCheckins ?? {})) {
+    if (mood in moodCounts) moodCounts[mood] += 1
+  }
 
   const activeDays = Math.max(
     usageDays.filter((day) => day.sessions > 0 || (day.completed?.routine ?? 0) + (day.completed?.emotion ?? 0) + (day.completed?.calm ?? 0) > 0).length,
@@ -91,6 +99,7 @@ export function buildParentStats(state: GameState, date: Date = new Date()): Par
     badgesEarned: state.badges.length,
     badgesTotal: badges.length,
     totals,
+    moodCounts,
     week,
     month,
   }
