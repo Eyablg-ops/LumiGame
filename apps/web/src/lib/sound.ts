@@ -1,4 +1,4 @@
-type ChimeKind = 'reward' | 'page'
+type ChimeKind = 'reward' | 'page' | 'calm'
 
 let sharedContext: AudioContext | null = null
 
@@ -35,6 +35,15 @@ export function playChime(kind: ChimeKind, enabled = true): void {
       oscillator.connect(gain).connect(context.destination)
       oscillator.start(now)
       oscillator.stop(now + 0.35)
+    } else if (kind === 'calm') {
+      oscillator.type = 'triangle'
+      oscillator.frequency.setValueAtTime(440, now)
+      oscillator.frequency.linearRampToValueAtTime(392, now + 0.5)
+      gain.gain.setValueAtTime(0.04, now)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6)
+      oscillator.connect(gain).connect(context.destination)
+      oscillator.start(now)
+      oscillator.stop(now + 0.6)
     } else {
       oscillator.frequency.setValueAtTime(520, now)
       oscillator.frequency.linearRampToValueAtTime(560, now + 0.12)

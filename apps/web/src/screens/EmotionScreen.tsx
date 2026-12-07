@@ -17,9 +17,10 @@ interface Props {
   onEmotionResult: (good: boolean) => void
   onQuestProgress: (questId: QuestId, amount?: number) => void
   onNavigate: (screen: Screen) => void
+  childClipIds: string[]
 }
 
-export function EmotionScreen({ state, onEmotionResult, onQuestProgress, onNavigate }: Props) {
+export function EmotionScreen({ state, onEmotionResult, onQuestProgress, onNavigate, childClipIds }: Props) {
   const [index, setIndex] = useState(0)
   const [story, setStory] = useState<Story | null>(null)
   const [adaptation, setAdaptation] = useState<Adaptation | null>(null)
@@ -29,7 +30,7 @@ export function EmotionScreen({ state, onEmotionResult, onQuestProgress, onNavig
   const [questionVisible, setQuestionVisible] = useState(false)
   const [loading, setLoading] = useState(true)
   const autoPlayRef = useRef(false)
-  const narration = useNarration(state.settings.narration)
+  const narration = useNarration(state.settings.narration, state.settings.useParentVoice, childClipIds)
 
   const question = questions[index % questions.length]
   const script = storyScriptFor(index)

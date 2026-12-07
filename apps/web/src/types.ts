@@ -7,7 +7,9 @@ export type EmotionKey =
   | 'fatigue'
   | 'surprise'
 
-export type Screen = 'map' | 'routine' | 'emotion' | 'calm' | 'garden' | 'parent-gate' | 'parent' | 'profile'
+export type MoodKey = EmotionKey
+
+export type Screen = 'map' | 'routine' | 'emotion' | 'calm' | 'garden' | 'parent-gate' | 'parent' | 'profile' | 'refuge'
 
 export type QuestId = 'routine' | 'emotion' | 'calm'
 export type ActivityKind = QuestId
@@ -37,6 +39,7 @@ export interface RoutineStep {
   label: string
   image: string
   order: number
+  pictogram?: string
 }
 
 export interface Routine {
@@ -44,6 +47,20 @@ export interface Routine {
   title: string
   icon: string
   steps: RoutineStep[]
+}
+
+export interface CustomRoutineStep {
+  id: string
+  label: string
+  order: number
+  photoId?: string
+}
+
+export interface CustomRoutine {
+  id: string
+  name: string
+  icon: string
+  steps: CustomRoutineStep[]
 }
 
 export interface EmotionQuestion {
@@ -66,12 +83,18 @@ export interface Decoration {
   cost: number
 }
 
+export type SensoryProfile = 'gentle' | 'contrast' | 'easyReading' | 'custom'
+
 export interface Settings {
   sound: boolean
   narration: boolean
   reducedMotion: boolean
   highContrast: boolean
   slowBreathing: boolean
+  dyslexiaFont: boolean
+  sensoryProfile: SensoryProfile
+  showRefugeButton: boolean
+  useParentVoice: boolean
 }
 
 export interface DayUsage {
@@ -103,6 +126,8 @@ export interface GameState {
   decorations: string[]
   dailyProgress: Record<string, DailyQuestProgress>
   usage: Record<string, DayUsage>
+  moodCheckins: Record<string, MoodKey>
+  customRoutines: CustomRoutine[]
   settings: Settings
 }
 

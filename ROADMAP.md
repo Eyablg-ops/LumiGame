@@ -70,6 +70,7 @@ Lumi Quest doit rester **sans stress** : pas de chrono, pas de classement, pas d
 | 2 | **Multi-profils locaux** | Plusieurs enfants sur le même appareil avec un code simple, sans compte en ligne. |
 | 3 | **Calendrier visuel** | Vue semaine avec pictogrammes, liée aux quêtes quotidiennes et à la série. |
 | 4 | **Routines personnalisées** | Créer ses propres routines depuis l'interface, avec relecture éducateur. |
+| 5 | **Voix du parent** | Enregistrements locaux (IndexedDB), lecture c?t? enfant si activ?e, jamais export?s ni envoy?s en ligne. |
 
 ## Phase 5 — Usage réel et accompagnement 🔜
 

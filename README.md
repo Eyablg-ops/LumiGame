@@ -618,7 +618,7 @@ Mesures implémentées :
 - **Authentification** : mot de passe haché avec PBKDF2-SHA256, sel aléatoire, comparaison en temps constant, cookie de session HttpOnly et SameSite=Lax, validité de deux heures.
 - **Limitation des échecs** : cinq tentatives infructueuses par session verrouillent la connexion pour une minute.
 - **CORS** : origines limitées à `localhost:5173` et `127.0.0.1:5173` ; l'API d'authentification autorise les identifiants.
-- **Données locales** : aucune télémétrie, aucune publicité et aucune clé API exposée au navigateur.
+- **Données locales** : aucune télémétrie, aucune publicité et aucune clé API exposée au navigateur. Les enregistrements vocaux du parent (optionnels, espace Parent) sont stockés localement (IndexedDB dédiée), jamais envoyés au réseau et jamais inclus dans l’export JSON.
 
 Limites à connaître avant une mise en production :
 

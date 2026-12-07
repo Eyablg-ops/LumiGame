@@ -55,12 +55,18 @@ export function createInitialState(): GameState {
     decorations: [],
     dailyProgress: {},
     usage: {},
+    moodCheckins: {},
+    customRoutines: [],
     settings: {
       sound: true,
       narration: true,
       reducedMotion: false,
       highContrast: false,
       slowBreathing: false,
+      dyslexiaFont: false,
+      sensoryProfile: 'custom',
+      showRefugeButton: true,
+      useParentVoice: true,
     },
   }
 }
@@ -155,6 +161,12 @@ export function evaluateBadges(state: GameState): string[] {
   if (levelFromXp(state.xp) >= 5) earned.push('level-5')
   if (Object.values(state.dailyProgress).some((day) => day.claimed)) earned.push('daily-hero')
   return earned
+}
+
+export function recordRoutineCompletion(state: GameState, routineId: string): GameState {
+  const prev = state.completedRoutines?.[routineId] ?? 0
+  const next = { ...state, completedRoutines: { ...state.completedRoutines, [routineId]: prev + 1 } }
+  return withBadges(next)
 }
 
 export function withBadges(state: GameState): GameState {
