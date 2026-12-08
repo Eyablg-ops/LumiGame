@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { CharacterPicker } from '../components/CharacterPicker'
 import { buildParentStats, usageLevel } from '../lib/parentStats'
 import { emotions } from '../data/catalog'
@@ -27,19 +27,40 @@ interface Props {
 
 type Tab = 'overview' | 'activities' | 'report' | 'settings'
 
-const tabs: { id: Tab; label: string; hint: string; icon: string }[] = [
-  { id: 'overview', label: 'Aperçu', hint: 'Chiffres clés', icon: '📊' },
-  { id: 'activities', label: 'Activités', hint: 'Détail par jour', icon: '🧩' },
-  { id: 'report', label: 'Rapport', hint: 'Pour l’éducateur', icon: '🖨️' },
-  { id: 'settings', label: 'Réglages', hint: 'Profil et données', icon: '⚙️' },
+const tabIcons: Record<Tab, ReactNode> = {
+  overview: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 19h16M7 16V9m5 7V5m5 11v-7" strokeLinecap="round"/></svg>,
+  activities: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M8 6h12M8 12h12M8 18h12" strokeLinecap="round"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg>,
+  report: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></svg>,
+  settings: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3l-.3 2.6c-.6.2-1.2.6-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.4-1c.5.4 1.1.8 1.7 1l.3 2.6h3l.3-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 1.5-2.6L18.9 13c.1-.3.1-.7.1-1Z"/></svg>,
+}
+
+const tabs: { id: Tab; label: string; hint: string }[] = [
+  { id: 'overview', label: 'Aperçu', hint: 'Chiffres clés' },
+  { id: 'activities', label: 'Activités', hint: 'Détail par jour' },
+  { id: 'report', label: 'Rapport', hint: 'Pour l’éducateur' },
+  { id: 'settings', label: 'Réglages', hint: 'Profil et données' },
 ]
 
-const activityLabels: { kind: ActivityKind; label: string; description: string; icon: string }[] = [
-  { kind: 'routine', label: 'Routines terminées', description: ' suites du matin ou du soir', icon: '🧺' },
-  { kind: 'emotion', label: 'Émotions explorées', description: ' questions posées dans les histoires', icon: '📖' },
-  { kind: 'calm', label: 'Respirations guidées', description: ' cycles de respiration terminés', icon: '🫧' },
+const activityIcons: Record<ActivityKind, ReactNode> = {
+  routine: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>,
+  emotion: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 10h.01M16 10h.01M9 15c.8.6 1.8 1 3 1s2.2-.4 3-1" strokeWidth="1.8"/></svg>,
+  calm: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3c-3 3.5-5 6.2-5 9a5 5 0 0 0 10 0c0-2.8-2-5.5-5-9Z"/></svg>,
+}
+const activityLabels: { kind: ActivityKind; label: string; description: string }[] = [
+  { kind: 'routine', label: 'Routines terminées', description: 'Suites du matin ou du soir' },
+  { kind: 'emotion', label: 'Émotions explorées', description: 'Questions posées dans les histoires' },
+  { kind: 'calm', label: 'Respirations guidées', description: 'Cycles de respiration terminés' },
 ]
 
+const toggleIcons: Record<string, ReactNode> = {
+  sound: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 9v6h3l4 4V5L7 9H4Z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/></svg>,
+  narration: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 1 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M7 11a5 5 0 0 0 10 0M12 16v4M9 20h6"/></svg>,
+  reducedMotion: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/></svg>,
+  highContrast: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 0 0 16Z" fill="currentColor" stroke="none"/></svg>,
+  slowBreathing: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 12c2-4 4-4 8 0s6 4 8 0" /><path d="M4 16c2-4 4-4 8 0s6 4 8 0" opacity=".5"/></svg>,
+  dyslexiaFont: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 7h9a3 3 0 0 1 0 6H6z"/><path d="M6 13h10a3 3 0 0 1 0 6H6z"/><path d="M6 4v16"/></svg>,
+  showRefugeButton: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3 4 9v10h16V9l-8-6Z"/><path d="M9 14c1 .8 2 .8 3 .8s2 0 3-.8"/></svg>,
+}
 const toggles: { key: 'sound' | 'narration' | 'reducedMotion' | 'highContrast' | 'slowBreathing' | 'dyslexiaFont' | 'showRefugeButton'; label: string; description: string }[] = [
   { key: 'sound', label: 'Sons activés', description: 'Petits sons doux lors des réussites.' },
   { key: 'narration', label: 'Voix des histoires', description: 'Lecture à voix haute, toujours lancée par un bouton.' },
@@ -147,7 +168,7 @@ export function ParentScreen({
               onClick={() => setTab(item.id)}
               aria-current={tab === item.id ? 'page' : undefined}
             >
-              <span className="parent-nav-icon" aria-hidden>{item.icon}</span>
+              <span className="parent-nav-icon" aria-hidden>{tabIcons[item.id]}</span>
               <span className="parent-nav-copy">
                 <strong>{item.label}</strong>
                 <small>{item.hint}</small>
@@ -160,10 +181,10 @@ export function ParentScreen({
           {tab === 'overview' && (
             <div className="parent-stack">
               <div className="parent-metrics">
-                <div className="metric-card"><span aria-hidden>📅</span><strong>{stats.activeDays}</strong><small>jours d’utilisation</small></div>
-                <div className="metric-card"><span aria-hidden>▶</span><strong>{stats.sessionsWeek}</strong><small>sessions cette semaine</small></div>
-                <div className="metric-card"><span aria-hidden>✓</span><strong>{stats.activitiesWeek}</strong><small>activités cette semaine</small></div>
-                <div className="metric-card"><span aria-hidden>🔥</span><strong>{stats.streak}</strong><small>jours de suite</small></div>
+                <div className="metric-card"><span className="metric-icon" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18" strokeLinecap="round"/></svg></span><strong>{stats.activeDays}</strong><small>Jours d’utilisation</small></div>
+                <div className="metric-card"><span className="metric-icon" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg></span><strong>{stats.sessionsWeek}</strong><small>Sessions cette semaine</small></div>
+                <div className="metric-card"><span className="metric-icon" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M20 7 10 17l-4-4"/></svg></span><strong>{stats.activitiesWeek}</strong><small>Activités cette semaine</small></div>
+                <div className="metric-card"><span className="metric-icon" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 14l5 5 11-11"/><path d="M14 8h6v6"/></svg></span><strong>{stats.streak}</strong><small>Jours de suite</small></div>
               </div>
 
               <div className="parent-panel">
@@ -237,7 +258,7 @@ export function ParentScreen({
                 <div className="parent-activity-list">
                   {activityLabels.map((activity) => (
                     <div className="parent-activity-row" key={activity.kind}>
-                      <span className="parent-activity-icon" aria-hidden>{activity.icon}</span>
+                      <span className="parent-activity-icon" aria-hidden>{activityIcons[activity.kind]}</span>
                       <span className="parent-activity-copy">
                         <strong>{activity.label}</strong>
                         <small>{activity.description}</small>
@@ -307,150 +328,167 @@ export function ParentScreen({
           )}
 
           {tab === 'settings' && (
-            <div className="parent-layout">
-              <CustomRoutinesPanel
-                routines={state.customRoutines ?? []}
-                onSave={onSaveCustomRoutine}
-                onDelete={onDeleteCustomRoutine}
-              />
-
-              <div className="panel">
-                <p className="eyebrow">Profil</p>
-                <label className="field-label" htmlFor="child-name">Prénom utilisé dans les histoires</label>
-                <div className="name-row">
-                  <input
-                    id="child-name"
-                    value={name}
-                    maxLength={20}
-                    onChange={(event) => setName(event.target.value)}
-                    onBlur={() => onName(name.trim() || 'Lina')}
-                  />
-                  <button className="ghost-button" onClick={() => onName(name.trim() || 'Lina')}>Enregistrer</button>
+            <div className="settings-layout">
+              <div className="settings-main">
+                <div className="panel">
+                  <p className="eyebrow">Profil de l’enfant</p>
+                  <label className="field-label" htmlFor="child-name">Prénom utilisé dans les histoires</label>
+                  <div className="name-row">
+                    <input
+                      id="child-name"
+                      value={name}
+                      maxLength={20}
+                      onChange={(event) => setName(event.target.value)}
+                      onBlur={() => onName(name.trim() || 'Lina')}
+                    />
+                    <button className="ghost-button" onClick={() => onName(name.trim() || 'Lina')}>Enregistrer</button>
+                  </div>
+                  <p className="soft-text">Seul le prénom est envoyé à l’API IA.</p>
+                  <div className="parent-companion">
+                    <p className="field-label">Compagnon de {state.childName}</p>
+                    <CharacterPicker selected={state.characterId} onSelect={onCharacter} level={stats.level} />
+                  </div>
                 </div>
-                <p className="soft-text">Seul le prénom est envoyé à l’API IA.</p>
-                <div className="parent-companion">
-                  <p className="field-label">Compagnon de {state.childName}</p>
-                  <CharacterPicker selected={state.characterId} onSelect={onCharacter} level={stats.level} />
-                </div>
-              </div>
 
-              <div className="panel">
-                <p className="eyebrow">Profils sensoriels</p>
-                <div className="sensory-profiles">
-                  {(['gentle', 'contrast', 'easyReading', 'custom'] as SensoryProfile[]).map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      className={`ghost-button ${state.settings.sensoryProfile === p ? 'is-active' : ''}`}
-                      onClick={() => onApplyProfile(p)}
-                      disabled={p === 'custom'}
-                    >
-                      {sensoryProfileLabels[p]}
-                    </button>
+                <div className="panel">
+                  <p className="eyebrow">Accessibilité</p>
+                  <p className="field-label">Profil sensoriel</p>
+                  <div className="sensory-profiles" style={{ marginBottom: 14 }}>
+                    {(['gentle', 'contrast', 'easyReading', 'custom'] as SensoryProfile[]).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        className={`ghost-button ${state.settings.sensoryProfile === p ? 'is-active' : ''}`}
+                        onClick={() => onApplyProfile(p)}
+                        disabled={p === 'custom'}
+                      >
+                        {sensoryProfileLabels[p]}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="settings-group">
+                  {toggles.map((toggle) => (
+                    <label className="toggle-row" key={toggle.key}>
+                      <span className="toggle-icon" aria-hidden>{toggleIcons[toggle.key]}</span>
+                      <span className="toggle-copy">
+                        <strong>{toggle.label}</strong>
+                        <small>{toggle.description}</small>
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={state.settings[toggle.key as keyof Settings] as boolean}
+                        onChange={(event) => onSettings(toggle.key, event.target.checked)}
+                      />
+                    </label>
                   ))}
-                </div>
-              </div>
-
-              <div className="panel">
-                <p className="eyebrow">Accessibilité</p>
-                {toggles.map((toggle) => (
-                  <label className="toggle-row" key={toggle.key}>
-                    <span>
-                      <strong>{toggle.label}</strong>
-                      <small>{toggle.description}</small>
+                  <label className="toggle-row" key="useParentVoice">
+                    <span className="toggle-icon" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 1 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v3"/></svg></span>
+                    <span className="toggle-copy">
+                      <strong>Utiliser ma voix quand elle est enregistrée</strong>
+                      <small>Si un enregistrement existe pour une phrase, il remplace la voix du téléphone.</small>
                     </span>
                     <input
                       type="checkbox"
-                      checked={state.settings[toggle.key as keyof Settings] as boolean}
-                      onChange={(event) => onSettings(toggle.key, event.target.checked)}
+                      checked={state.settings.useParentVoice}
+                      onChange={(event) => onSettings('useParentVoice' as keyof Settings, event.target.checked)}
                     />
                   </label>
-                ))}
-                <label className="toggle-row" key="useParentVoice">
-                  <span>
-                    <strong>Utiliser ma voix quand elle est enregistrée</strong>
-                    <small>Si un enregistrement existe pour une phrase, il remplace la voix du téléphone pour cette phrase.</small>
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={state.settings.useParentVoice}
-                    onChange={(event) => onSettings('useParentVoice' as keyof Settings, event.target.checked)}
-                  />
-                </label>
+                  </div>
+                </div>
+
+                <CustomRoutinesPanel
+                  routines={state.customRoutines ?? []}
+                  onSave={onSaveCustomRoutine}
+                  onDelete={onDeleteCustomRoutine}
+                />
               </div>
 
-              <div className="panel">
-                <p className="eyebrow">Transparence de l’IA</p>
-                <h2>{aiMode}</h2>
-                <p>Les réponses sont étiquetées dans le code selon leur origine. En cas de panne du service ou sans clé API, Lumi utilise ses modèles de phrases sûrs : le jeu ne s’arrête jamais.</p>
-                <ul className="safety-list">
-                  <li>Aucun diagnostic, aucun conseil médical.</li>
-                  <li>Histoires courtes, en français, relues par un éducateur.</li>
-                  <li>Les consignes présentes dans les données sont ignorées par le modèle.</li>
-                </ul>
-              </div>
+              <div className="settings-side">
 
               <div className="panel">
                 <p className="eyebrow">Ma voix</p>
                 <p className="soft-text">Les enregistrements restent sur cet appareil et ne sont jamais envoyés. Enregistrez votre voix, pas celle de l’enfant.</p>
                 <p className="soft-text" aria-live="polite">{voiceMsg || (recordingId ? 'Enregistrement en cours' : '')}</p>
+                <div className="voice-list">
                 {voiceCues.map((cue) => (
-                  <div key={cue.id} className="parent-activity-row" style={{ marginTop: '0.5rem' }}>
-                    <span className="parent-activity-copy">
+                  <div key={cue.id} className="voice-row">
+                    <div className="voice-row-main">
                       <strong>{cue.parentLabel}</strong>
                       <small>{cue.suggestedPhrase}</small>
-                    </span>
-                    <span style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                      <button className="ghost-button" type="button" onClick={async () => {
-                        setVoiceMsg('')
-                        try {
-                          if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-                            setVoiceMsg('Enregistrement non disponible sur cet appareil.')
-                            return
-                          }
-                          const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-                          let mime = ''
-                          if (MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm'
-                          else if (MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4'
-                          const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
-                          const chunks: BlobPart[] = []
-                          const started = Date.now()
-                          mr.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data) }
-                          mr.onstop = async () => {
-                            stream.getTracks().forEach((t) => t.stop())
-                            setRecordingId(null)
-                            const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' })
-                            if (!isClipDurationOk(Date.now() - started)) { setVoiceMsg('Enregistrement trop long (max 8 s).'); return }
-                            if (!isClipSizeOk(blob.size)) { setVoiceMsg('Enregistrement trop lourd (max 1 Mo).'); return }
-                            const ok = await putClip(cue.id, blob)
-                            if (ok) {
+                      {voiceClips[cue.id] && <small style={{ color: '#4f8a57', fontWeight: 700 }}>Enregistrement prêt</small>}
+                    </div>
+                    <div className="voice-actions">
+                      {recordingId === cue.id ? (
+                        <button className="ghost-button" type="button" onClick={() => {
+                          const mr = (window as unknown as { __lumiRec?: MediaRecorder }).__lumiRec
+                          if (mr && mr.state !== 'inactive') { try { mr.stop() } catch {} }
+                        }}>Arrêter</button>
+                      ) : (
+                        <button className="ghost-button" type="button" onClick={async () => {
+                          setVoiceMsg('')
+                          try {
+                            if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+                              setVoiceMsg('Enregistrement non disponible sur cet appareil.')
+                              return
+                            }
+                            const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+                            let mime = ''
+                            if (MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm'
+                            else if (MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4'
+                            const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
+                            ;(window as unknown as { __lumiRec?: MediaRecorder }).__lumiRec = mr
+                            const chunks: BlobPart[] = []
+                            const started = Date.now()
+                            mr.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data) }
+                            mr.onstop = async () => {
+                              stream.getTracks().forEach((t) => t.stop())
+                              ;(window as unknown as { __lumiRec?: MediaRecorder }).__lumiRec = undefined
+                              setRecordingId(null)
+                              const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' })
+                              const duration = Date.now() - started
+                              if (duration < 300) { setVoiceMsg('Enregistrement trop court.'); return }
+                              if (!isClipDurationOk(duration)) { setVoiceMsg('Enregistrement trop long (max 8 s).'); return }
+                              if (!isClipSizeOk(blob.size)) { setVoiceMsg('Enregistrement trop lourd (max 1 Mo).'); return }
                               const url = URL.createObjectURL(blob)
                               setVoiceClips((prev) => {
                                 if (prev[cue.id]) { try { URL.revokeObjectURL(prev[cue.id]) } catch {} }
                                 return { ...prev, [cue.id]: url }
                               })
-                              setVoiceMsg('Enregistré')
-                            } else setVoiceMsg('Enregistrement impossible.')
+                              voiceUrlsRef.current[cue.id] = url
+                              const ok = await putClip(cue.id, blob)
+                              setVoiceMsg(ok ? 'Enregistré.' : 'Enregistré (non sauvegardé sur cet appareil).')
+                            }
+                            setRecordingId(cue.id)
+                            setVoiceMsg('Enregistrement en cours…')
+                            mr.start()
+                            setTimeout(() => { try { if (mr.state !== 'inactive') mr.stop() } catch {} }, 8000)
+                          } catch {
+                            setRecordingId(null)
+                            setVoiceMsg('Micro refusé ou indisponible.')
                           }
-                          setRecordingId(cue.id)
-                          setVoiceMsg('Enregistrement en cours')
-                          mr.start()
-                          setTimeout(() => { try { mr.stop() } catch {} }, 8000)
-                        } catch {
-                          setVoiceMsg('Micro refusé ou indisponible.')
-                        }
-                      }} disabled={recordingId !== null}>Enregistrer</button>
+                        }} disabled={recordingId !== null && recordingId !== cue.id}>Enregistrer</button>
+                      )}
+                      <button className="ghost-button" type="button" onClick={async () => {
+                        const u = voiceClips[cue.id]; if (!u) return
+                        try { const a = new Audio(u); await a.play() } catch { setVoiceMsg('Lecture impossible sur cet appareil.') }
+                      }} disabled={!voiceClips[cue.id] || recordingId === cue.id}>Écouter</button>
                       <button className="ghost-button" type="button" onClick={() => {
-                        const u = voiceClips[cue.id]; if (!u) return; const a = new Audio(u); void a.play()
-                      }} disabled={!voiceClips[cue.id]}>Écouter</button>
+                        const u = voiceClips[cue.id]; if (!u) return
+                        const a = document.createElement('a')
+                        a.href = u
+                        a.download = `lumi-voix-${cue.id}.webm`
+                        a.click()
+                      }} disabled={!voiceClips[cue.id] || recordingId === cue.id}>Télécharger</button>
                       <button className="ghost-button" type="button" onClick={async () => {
                         await deleteClip(cue.id)
                         setVoiceClips((prev) => { const n = { ...prev }; if (n[cue.id]) { try { URL.revokeObjectURL(n[cue.id]) } catch {} delete n[cue.id]; } return n })
+                        delete voiceUrlsRef.current[cue.id]
                         setVoiceMsg('Supprimé')
-                      }} disabled={!voiceClips[cue.id]}>Supprimer</button>
-                    </span>
+                      }} disabled={!voiceClips[cue.id] || recordingId === cue.id}>Supprimer</button>
+                    </div>
                   </div>
                 ))}
+                </div>
                 {!confirmDeleteAllVoice ? (
                   <button className="danger-button" type="button" style={{ marginTop: '0.75rem' }} onClick={() => setConfirmDeleteAllVoice(true)}>Supprimer tous les enregistrements</button>
                 ) : (
@@ -466,6 +504,13 @@ export function ParentScreen({
                   </div>
                 )}
               </div>
+
+              <div className="panel">
+                <p className="eyebrow">Transparence de l’IA</p>
+                <p><strong>{aiMode}</strong></p>
+                <p className="soft-text">Réponses étiquetées selon leur origine. Sans service/clé, des phrases locales sûres sont utilisées.</p>
+              </div>
+
               <div className="panel">
                 <p className="eyebrow">Données</p>
                 <p>La progression du jeu est sauvegardée dans ce navigateur. Le compte parent est vérifié par l'API .NET.</p>
@@ -489,6 +534,7 @@ export function ParentScreen({
                   <li>Pictogrammes : ARASAAC (CC BY-NC-SA). Voir <code>public/images/arasaac/README.md</code>.</li>
                   <li>Police dyslexie : OpenDyslexic (SIL Open Font License).</li>
                 </ul>
+              </div>
               </div>
             </div>
           )}

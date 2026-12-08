@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { LumiAvatar } from '../components/LumiAvatar'
 import { MoodCheckin } from '../components/MoodCheckin'
 import { characterById, dailyQuests } from '../data/catalog'
@@ -14,10 +14,29 @@ interface Props {
   childClipIds: string[]
 }
 
-const activities: { kind: QuestId; label: string; icon: string; tone: string }[] = [
-  { kind: 'routine', label: 'Journée', icon: '🌅', tone: 'blue' },
-  { kind: 'emotion', label: 'Histoire', icon: '📖', tone: 'pink' },
-  { kind: 'calm', label: 'Calme', icon: '🫧', tone: 'lavender' },
+const IconRoutine = () => (
+  <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8" />
+  </svg>
+)
+const IconStory = () => (
+  <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H20v16H5.5A2.5 2.5 0 0 0 3 21z" />
+    <path d="M3 5.5v13A2.5 2.5 0 0 1 5.5 16H20" />
+  </svg>
+)
+const IconCalm = () => (
+  <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M7 14c-2.2 0-4-1.8-4-4s1.8-4 4-4c.5 0 1 .1 1.5.3A5 5 0 0 1 18 8c1.7.2 3 1.7 3 3.5 0 1.9-1.6 3.5-3.5 3.5H7Z" />
+    <path d="M9 18h6" />
+  </svg>
+)
+
+const activities: { kind: QuestId; label: string; icon: ReactNode; tone: string }[] = [
+  { kind: 'routine', label: 'Journée', icon: <IconRoutine />, tone: 'blue' },
+  { kind: 'emotion', label: 'Histoire', icon: <IconStory />, tone: 'pink' },
+  { kind: 'calm', label: 'Calme', icon: <IconCalm />, tone: 'lavender' },
 ]
 
 export function MapScreen({ state, onNavigate, onMoodSelect, childClipIds }: Props) {
